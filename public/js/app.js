@@ -300,19 +300,27 @@
       bagImg.classList.remove('is-swapping');
     }, 180);
 
-    panel.querySelector('[data-panel="level"]').textContent = roast.level;
-    panel.querySelector('[data-panel="notes"]').innerHTML = roast.notes
-      .map((n) => `<span class="chip">${n}</span>`)
-      .join('');
-    panel.querySelector('[data-panel="desc"]').textContent = roast.desc;
-    panel.querySelector('[data-meter="acidity"]').style.width = roast.acidity + '%';
-    panel.querySelector('[data-meter="body"]').style.width = roast.body + '%';
-    panel.querySelector('[data-meter="sweetness"]').style.width = roast.sweetness + '%';
+    const set = (sel, fn, root) => {
+      const el = (root || panel).querySelector(sel);
+      if (el) fn(el);
+    };
+
+    // the roast level also shows in the badge on the photo, outside the panel
+    set('[data-panel="level"]', (el) => { el.textContent = roast.level; }, document);
+    set('[data-panel="notes"]', (el) => {
+      el.innerHTML = roast.notes.map((n) => `<span class="chip">${n}</span>`).join('');
+    });
+    set('[data-panel="desc"]', (el) => { el.textContent = roast.desc; });
+    set('[data-meter="acidity"]', (el) => { el.style.width = roast.acidity + '%'; });
+    set('[data-meter="body"]', (el) => { el.style.width = roast.body + '%'; });
+    set('[data-meter="sweetness"]', (el) => { el.style.width = roast.sweetness + '%'; });
 
     const product = data.products.find((p) => p.roastId === id && p.weight === 250);
     if (product) {
-      panel.querySelector('[data-panel="price"]').innerHTML = `${money(product.price)}<small>ج / ٢٥٠ جم</small>`;
-      panel.querySelector('[data-add]').dataset.add = product.id;
+      set('[data-panel="price"]', (el) => {
+        el.innerHTML = `${money(product.price)}<small>ج / ٢٥٠ جم</small>`;
+      });
+      set('[data-add]', (el) => { el.dataset.add = product.id; });
     }
   }
 
